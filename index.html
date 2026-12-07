@@ -1,21 +1,353 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pelay Catalog</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f7fa; color: #102338; }
-    main { max-width: 680px; margin: 24px; padding: 48px; border: 1px solid #dde5ec; border-radius: 24px; background: white; text-align: center; }
-    h1 { margin: 0 0 16px; font-size: clamp(42px, 8vw, 72px); letter-spacing: -0.06em; }
-    p { color: #637281; line-height: 1.6; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Pelay Catalog</h1>
-    <p>Public catalog under development.</p>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#122b3a">
+    <meta name="description" content="Pelay Catalog: catálogo online en preparación, con áreas de tecnología, hogar y deporte.">
+    <title>Pelay Catalog — Catálogo en preparación</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #172d3a;
+        background: #edf3f4;
+        --ink: #172d3a;
+        --muted: #566a73;
+        --paper: #edf3f4;
+        --white: #fbfdfc;
+        --blue: #28779a;
+        --mint: #c5ded5;
+        --lime: #d7e79a;
+        --sun: #f0bf68;
+        --line: #d6e0e1;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; min-width: 320px; }
+      a { color: inherit; }
+      a:focus-visible { outline: 3px solid #e8ad4c; outline-offset: 4px; }
+
+      .page-shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+      .site-header {
+        min-height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 750;
+        letter-spacing: -0.04em;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 50% 50% 50% 12px;
+        color: var(--ink);
+        background: var(--lime);
+        font-family: Georgia, serif;
+        font-size: 1.15rem;
+      }
+      .site-nav { display: flex; align-items: center; gap: 24px; }
+      .site-nav a {
+        color: var(--muted);
+        font-size: 0.88rem;
+        text-decoration: none;
+      }
+      .site-nav a:hover { color: var(--blue); }
+
+      .hero {
+        min-height: 455px;
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        overflow: hidden;
+        border-radius: 26px;
+        color: var(--white);
+        background: var(--ink);
+      }
+      .hero-copy {
+        align-self: center;
+        padding: clamp(34px, 7vw, 82px);
+      }
+      .status-label {
+        width: fit-content;
+        margin: 0 0 25px;
+        padding: 8px 12px;
+        border: 1px solid rgba(226, 239, 235, 0.28);
+        border-radius: 999px;
+        color: #d1e4dc;
+        font-size: 0.78rem;
+      }
+      h1 {
+        max-width: 600px;
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.8rem, 6vw, 5rem);
+        font-weight: 400;
+        line-height: 0.99;
+        letter-spacing: -0.055em;
+      }
+      .hero-copy > p:not(.status-label) {
+        max-width: 460px;
+        margin: 22px 0 25px;
+        color: #c8d6d7;
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+      .hero-link {
+        min-height: 46px;
+        padding: 12px 18px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 6px 18px 18px 18px;
+        color: var(--ink);
+        background: var(--lime);
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 140ms ease, transform 140ms ease;
+      }
+      .hero-link:hover { background: #e5f0b4; transform: translateY(-1px); }
+      .hero-note { display: block; margin-top: 15px; color: #a9bdc2; font-size: 0.78rem; }
+
+      .hero-art {
+        position: relative;
+        min-height: 360px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 58% 47%, rgba(108, 175, 177, 0.22), transparent 49%),
+          #1d4050;
+        isolation: isolate;
+      }
+      .art-ring {
+        position: absolute;
+        width: min(72%, 330px);
+        aspect-ratio: 1;
+        border: 1px solid rgba(225, 238, 230, 0.28);
+        border-radius: 50%;
+      }
+      .art-ring::before, .art-ring::after {
+        position: absolute;
+        inset: 12%;
+        border: 1px solid rgba(225, 238, 230, 0.17);
+        border-radius: 50%;
+        content: "";
+      }
+      .art-ring::after { inset: 25%; }
+      .art-disc {
+        position: relative;
+        width: clamp(130px, 20vw, 206px);
+        aspect-ratio: 0.86;
+        display: grid;
+        place-items: center;
+        border-radius: 48% 52% 43% 57% / 39% 39% 61% 61%;
+        background: linear-gradient(145deg, #e1efdc, #9fc9bd 48%, #548a91);
+        box-shadow: inset -18px -20px 34px rgba(20, 52, 61, 0.34), inset 12px 12px 24px rgba(255,255,255,.44);
+        transform: rotate(18deg);
+      }
+      .art-disc::before {
+        width: 40%;
+        aspect-ratio: 1;
+        border: 1px solid rgba(255,255,255,.66);
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 28%, #f5f4db, #8cb8ad 72%);
+        content: "";
+      }
+      .art-caption {
+        position: absolute;
+        right: 28px;
+        bottom: 25px;
+        color: #c7dbd6;
+        font-size: 0.76rem;
+      }
+
+      .categories { padding: 82px 0 76px; }
+      .section-head {
+        max-width: 680px;
+        margin-bottom: 30px;
+      }
+      .section-head h2, .status-panel h2 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        font-weight: 400;
+        line-height: 1.08;
+        letter-spacing: -0.045em;
+      }
+      .section-head p, .status-panel p {
+        margin: 13px 0 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+      .category-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1px solid var(--line);
+      }
+      .category {
+        min-height: 200px;
+        padding: 25px 24px 24px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .category + .category { padding-left: 24px; border-left: 1px solid var(--line); }
+      .category-symbol {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 21px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: var(--ink);
+        background: var(--mint);
+        font-size: 1.15rem;
+      }
+      .category:nth-child(2) .category-symbol { background: var(--sun); }
+      .category:nth-child(3) .category-symbol { background: var(--lime); }
+      .category h3 { margin: 0; font-size: 1.15rem; letter-spacing: -0.025em; }
+      .category p { margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+
+      .status-panel {
+        margin-bottom: 74px;
+        padding: clamp(25px, 5vw, 46px);
+        display: grid;
+        grid-template-columns: 1fr 0.8fr;
+        align-items: center;
+        gap: 30px;
+        border-radius: 18px 18px 18px 5px;
+        background: #dce9e4;
+      }
+      .status-panel p { max-width: 560px; }
+      .status-note {
+        padding: 18px 20px;
+        border-left: 3px solid var(--blue);
+        color: var(--ink);
+        background: rgba(251, 253, 252, 0.7);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .site-footer {
+        min-height: 86px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        border-top: 1px solid var(--line);
+      }
+      .site-footer p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+
+      @media (max-width: 760px) {
+        .hero { grid-template-columns: 1fr; }
+        .hero-copy { padding: 42px 32px 30px; }
+        .hero-art { min-height: 300px; }
+        .art-ring { width: min(65%, 280px); }
+        .status-panel { grid-template-columns: 1fr; gap: 20px; }
+      }
+      @media (max-width: 560px) {
+        .page-shell { width: min(100% - 32px, 460px); }
+        .site-header { min-height: 70px; }
+        .site-nav { gap: 15px; }
+        .site-nav a { font-size: 0.8rem; }
+        .hero { border-radius: 18px; }
+        .hero-copy { padding: 34px 24px 23px; }
+        h1 { font-size: clamp(2.7rem, 13vw, 4rem); }
+        .hero-art { min-height: 250px; }
+        .art-caption { right: 18px; bottom: 17px; }
+        .categories { padding: 58px 0; }
+        .category-list { grid-template-columns: 1fr; }
+        .category, .category + .category { min-height: 0; padding: 20px 0; border-left: 0; }
+        .category { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; align-items: center; }
+        .category-symbol { grid-row: span 2; margin: 0; }
+        .category h3 { align-self: end; }
+        .category p { align-self: start; }
+        .status-panel { margin-bottom: 46px; }
+        .site-footer { align-items: flex-start; flex-direction: column; justify-content: center; padding: 22px 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#" aria-label="Pelay Catalog, inicio">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>Pelay Catalog</span>
+        </a>
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="#categorias">Categorías</a>
+          <a href="#estado">Estado de la tienda</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="status-label">Catálogo en preparación</p>
+            <h1 id="hero-title">Una selección útil está en camino.</h1>
+            <p>Estamos preparando un catálogo de tecnología, hogar y deporte. Esta página es informativa: todavía no hay artículos disponibles para comprar.</p>
+            <a class="hero-link" href="#categorias">Explorar categorías</a>
+            <span class="hero-note">No se solicitan datos ni se procesan pagos aquí.</span>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-ring"></div>
+            <div class="art-disc"></div>
+            <span class="art-caption">Ideas para el día a día</span>
+          </div>
+        </section>
+
+        <section class="categories" id="categorias" aria-labelledby="categories-title">
+          <div class="section-head">
+            <h2 id="categories-title">Tres áreas para descubrir</h2>
+            <p>El escaparate irá tomando forma cuando el catálogo esté listo.</p>
+          </div>
+          <div class="category-list">
+            <article class="category">
+              <span class="category-symbol" aria-hidden="true">⌁</span>
+              <h3>Tecnología</h3>
+              <p>Accesorios y objetos tecnológicos.</p>
+            </article>
+            <article class="category">
+              <span class="category-symbol" aria-hidden="true">⌂</span>
+              <h3>Hogar</h3>
+              <p>Ideas para hacer más cómodo el día a día.</p>
+            </article>
+            <article class="category">
+              <span class="category-symbol" aria-hidden="true">◌</span>
+              <h3>Deporte</h3>
+              <p>Artículos para actividad y movimiento.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="status-panel" id="estado" aria-labelledby="status-title">
+          <div>
+            <h2 id="status-title">La tienda aún no está abierta.</h2>
+            <p>Los productos y las compras se habilitarán cuando se complete la configuración. Por ahora, no hay pedidos ni pagos disponibles.</p>
+          </div>
+          <p class="status-note">Esta página funciona como escaparate estático y gratuito. No recoge datos personales ni ofrece una compra ficticia.</p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="brand" href="#" aria-label="Pelay Catalog, volver al inicio">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>Pelay Catalog</span>
+        </a>
+        <p>Catálogo informativo · Sin compras ni pagos</p>
+      </footer>
+    </div>
+  </body>
 </html>
